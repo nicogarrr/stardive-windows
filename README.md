@@ -20,6 +20,24 @@
 
 Stardive is a voice agent that operates an iPhone in real time, running on the phone itself. Say "open the calculator and multiply twelve by twelve" and it taps, types and swipes through your apps while the Dynamic Island shows what it's doing. Think OpenAI's Skydive, for iPhone.
 
+## Windows fork: no Mac, iPhone + Android, asistenta as the brain
+
+This fork (`nicogarrr/stardive-windows`) adapts Stardive to a Windows PC.
+You do **not** need the iOS app above, Xcode 27, iOS 27, Soniox or
+OpenRouter: dictation is free on the phone (Hex on iPhone, Gboard on
+Android) into asistenta's `/voz`, asistenta thinks with DeepSeek, and a
+small bridge on Windows (`windows/puente.py`, Python stdlib) taps the phone
+— iPhone through the iCTRL runner installed with SideStore and a free Apple
+ID (7-day signing, DDI mounted on-device), Android through ADB. Every tap
+needs the owner's approval in asistenta; there is no reusable "always"
+grant for touching the phone.
+
+Full steps, limits and security notes: **[docs/WINDOWS.md](docs/WINDOWS.md)**.
+The runner IPAs are built unsigned by GitHub Actions
+(`.github/workflows/build-ictrl-ipa.yml`, macOS runner) and re-signed by
+SideStore on the phone. Not yet verified on real Windows/iPhone/Android
+hardware — see the honest status note in docs/WINDOWS.md.
+
 ## Features
 
 - **Starts before you finish.** A turn begins two words into your sentence. Safe steps, like opening an app, run at once; typing and anything risky wait for the whole sentence.
