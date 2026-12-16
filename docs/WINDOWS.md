@@ -63,11 +63,16 @@ No necesitas la app Stardive ni iOS 27: solo el **runner iCTRL**
 montado.
 
 1. **IPA del runner.** Dos orígenes:
-   - El workflow de este repo (`.github/workflows/build-ictrl-ipa.yml`,
-     runner macOS de GitHub, gratis en repo público) compila
+   - El workflow de este repo (runner macOS de GitHub, gratis en repo
+     público) compila
      `iCTRLUITests-Runner.ipa` + `iCTRL.ipa` sin firmar y los deja como
      artefacto descargable. Es la única pieza que necesita un Mac, y es el
-     de GitHub, no el tuyo.
+     de GitHub, no el tuyo. **Ojo:** el workflow va en
+     `docs/build-ictrl-ipa.yml` porque la app de GitHub que escribió esta
+     rama no tiene permiso para tocar `.github/workflows` (403 al subirlo);
+     muévelo tú una vez en la web de GitHub a
+     `.github/workflows/build-ictrl-ipa.yml` (Add file → Create new file,
+     pega el contenido) y luego Actions → Build iCTRL IPAs → Run workflow.
    - O una release ya publicada de iCTRL upstream, si la hay.
 2. **SideStore desde Windows.** Instala SideStore con
    [iLoader](https://github.com/nab138/iLoader) en el PC (USB, tu Apple ID;

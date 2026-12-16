@@ -34,7 +34,7 @@ grant for touching the phone.
 
 Full steps, limits and security notes: **[docs/WINDOWS.md](docs/WINDOWS.md)**.
 The runner IPAs are built unsigned by GitHub Actions
-(`.github/workflows/build-ictrl-ipa.yml`, macOS runner) and re-signed by
+(macOS runner; the workflow file ships in `docs/build-ictrl-ipa.yml` and must be moved to `.github/workflows/` once by the repo owner — the writing GitHub App lacks workflow permission) and re-signed by
 SideStore on the phone. Not yet verified on real Windows/iPhone/Android
 hardware — see the honest status note in docs/WINDOWS.md.
 
