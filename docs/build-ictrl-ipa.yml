@@ -1,0 +1,62 @@
+name: Build iCTRL IPAs (unsigned, for SideStore)
+
+# The only step that needs a Mac is compiling the iCTRL runner. This runs it
+# on GitHub's macOS runners (free for public repos) and uploads unsigned IPAs
+# that SideStore re-signs on the phone with a free Apple ID. See docs/WINDOWS.md.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "vendor/iCTRL/**"
+      - ".github/workflows/build-ictrl-ipa.yml"
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build unsigned IPAs
+        working-directory: vendor/iCTRL
+        run: make ipa UNSIGNED=1
+      - name: Upload IPAs
+        uses: actions/upload-artifact@v4
+        with:
+          name: ictrl-ipas-unsigned
+          path: vendor/iCTRL/release/*.ipa
+          if-no-files-found: error
+
+  puente-windows:
+    # Smoke test of the Windows bridge on a real Windows runner (mock backends).
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bridge mock smoke test
+        shell: pwsh
+        env:
+          STARDIVE_BRIDGE_TOKEN: ci-token
+        run: |
+          $p = Start-Process python -ArgumentList "windows/puente.py","--mock","--puerto","18790" -PassThru
+          Start-Sleep -Seconds 2
+          try {
+            $h = @{ Authorization = "Bearer ci-token" }
+            $leer = Invoke-RestMethod -Uri http://127.0.0.1:18790/rpc -Method Post -Headers $h `
+              -ContentType "application/json" -Body '{"plataforma":"android","accion":"leer"}'
+            if (-not $leer.ok) { throw "leer failed: $($leer.texto)" }
+            try {
+              Invoke-RestMethod -Uri http://127.0.0.1:18790/rpc -Method Post -Headers $h `
+                -ContentType "application/json" `
+                -Body '{"plataforma":"iphone","accion":"tocar","x":1,"y":2}' | Out-Null
+              throw "mutating action without confirmation was not refused"
+            } catch {
+              if ($_.Exception.Response.StatusCode.value__ -ne 403) { throw }
+            }
+            Write-Host "bridge mock OK"
+          } finally {
+            Stop-Process -Id $p.Id -Force
+          }
